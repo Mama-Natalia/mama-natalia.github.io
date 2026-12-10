@@ -38,13 +38,50 @@ const BABY = { 4: ['🌱', 'макове зернятко', .1, 0], 5: ['🌰', 
 const TRI_TIP = ['Пийте фолієву кислоту, як призначив лікар, відпочивайте й більше спіть. Нудота — це нормально, їжте потроху й часто.',
   'Найкомфортніший період: можна гуляти, плавати, займатися йогою для вагітних. Відчуєте перші поштовхи малюка 💗',
   'Слідкуйте за поштовхами, тиском і набряками. Зберіть сумку в пологовий і відпочивайте частіше — малюк уже зовсім скоро!'];
+const CONTACTS = [['Мій лікар', ''], ['Пологовий будинок', ''], ['Чоловік', ''], ['Таксі', ''], ['Швидка допомога', '103']];
+const MEALS = [['Сніданок', '08:00'], ['Перекус', '11:00'], ['Обід', '13:30'], ['Перекус', '16:30'], ['Вечеря', '19:00'], ['Кефір / йогурт', '21:30']];
+// що відбувається з малюком на кожному тижні (загальні факти, без медичних порад)
+const DEV = { 4: 'Ембріон щойно прикріпився до стінки матки, починає формуватися плацента.', 5: 'Закладаються нервова трубка — майбутні мозок і хребет — та серце.',
+  6: 'Серце починає битися, зʼявляються зачатки очей, вушок і ручок.', 7: 'Швидко росте мозок, формуються ручки й ніжки.', 8: 'Зʼявляються пальчики, малюк робить перші рухи — їх ще не відчути.',
+  9: 'Формуються повіки й кінчик носика, зникає «хвостик».', 10: 'Усі основні органи вже закладені — далі вони ростуть і дозрівають.', 11: 'Зʼявляються нігтики, малюк уміє потягуватися й гикати.',
+  12: 'Пальчики на руках і ногах сформовані, малюк стискає кулачки.', 13: 'Розвиваються голосові звʼязки, зʼявляються відбитки пальців.', 14: 'Малюк уміє морщити лобик і смоктати пальчик.',
+  15: 'Кістки міцніють, малюк відчуває світло крізь повіки.', 16: 'Обличчя стає виразнішим, малюк активно рухається.', 17: 'Починає відкладатися жирок, міцніє скелет.',
+  18: 'Малюк починає чути — розмовляйте й співайте йому 💗', 19: 'Шкіра вкривається захисним мастилом, розвиваються органи чуття.', 20: 'Половина шляху! Багато мам саме зараз відчувають перші поштовхи.',
+  21: 'Малюк ковтає навколоплідні води й «тренує» травлення.', 22: 'Зʼявилися брівки й вії, малюк краще відчуває дотики.', 23: 'Розвиваються легені, малюк чує ваш голос і серцебиття.',
+  24: 'Обличчя майже сформоване, мозок швидко росте.', 25: 'Малюк впізнає знайомі голоси, ручки вже вміють хапати.', 26: 'Очі починають відкриватися — малюк кліпає.',
+  27: 'У малюка свій режим сну; ритмічні поштовхи — це гикавка.', 28: 'Початок III триместру. Малюк розрізняє світло й темряву.', 29: 'Активно набирає вагу, кісточки міцніють.',
+  30: 'Мозок швидко розвивається, малюку стає тісніше — рухи відчутніші.', 31: 'Малюк повертає голівку й тренує дихальні рухи.', 32: 'Нігтики доросли до кінчиків пальців, шкіра стає гладенькою.',
+  33: 'Кістки черепа лишаються мʼякими, щоб легше пройти під час пологів.', 34: 'Малюк отримує від вас антитіла — це його перший захист.', 35: 'Швидко набирає вагу; рухів менше через тісноту, але вони є.',
+  36: 'Багато малюків уже лежать головкою вниз.', 37: 'Малюк майже готовий: тренує смоктання й дихання.', 38: 'Органи дозріли, малюк просто набирає вагу.',
+  39: 'Малюк доношений і може зʼявитися будь-якого дня.', 40: 'Термін! Лише небагато малюків народжуються точно в ПДР — будьте готові 💗' };
+const TIPS = [
+  ['🥗 Харчування', ['Їжте потроху, 5–6 разів на день — так легше переносити нудоту й печію.', 'У кожен прийом їжі — білок (мʼясо, риба, яйця, бобові, сир) і овочі.',
+    'Кава — не більше 1–2 чашок на день.', 'Не їжте сирі мʼясо, рибу, яйця й непастеризовані сири — це ризик інфекцій.', 'Ретельно мийте овочі, фрукти й зелень.',
+    'Залізо краще засвоюється з вітаміном C (апельсин, перець, ківі), а чай і кава одразу після їжі заважають.', 'Пийте воду протягом дня, якщо лікар не радив обмежувати.',
+    'Риба 1–2 рази на тиждень корисна; великої хижої риби (меч-риба, акула) краще уникати.']],
+  ['🤢 Самопочуття', ['Від ранкової нудоти допомагає сухе печиво ще в ліжку, імбирний чай і маленькі порції.', 'При печії не лягайте одразу після їжі й підніміть узголівʼя.',
+    'Набряки ніг: частіше піднімайте ноги, більше рухайтеся, менше солі. Різкий набряк обличчя чи рук — одразу до лікаря.',
+    'Від болю в спині — зручне взуття без підборів, подушка між колінами, йога для вагітних.', 'Відпочивайте вдень, коли хочеться — втома в I та III триместрі нормальна.']],
+  ['😴 Сон', ['З II–III триместру краще спати на боці, особливо на лівому.', 'Подушка для вагітних між колінами й під живіт дуже полегшує сон.', 'Менше рідини за 1–2 години до сну — рідше прокидатиметеся.']],
+  ['🚶 Рух', ['30 хвилин прогулянки щодня — найкращий рух для вагітних.', 'Плавання і йога для вагітних знімають навантаження зі спини.',
+    'Вправи Кегеля зміцнюють мʼязи тазового дна — це допомагає і в пологах, і після.', 'Пасок безпеки в авто — нижче живота, по стегнах.']],
+  ['🚫 Чого уникати', ['Алкоголь і куріння — повністю, включно з пасивним.', 'Гарячі ванни, сауна й лазня.', 'Ліки й трави без погодження з лікарем — навіть знайомі.',
+    'Котячий лоток — краще доручити іншим або лише в рукавичках (токсоплазмоз).']],
+  ['🎒 Підготовка', ['Зберіть сумку в пологовий до 36 тижня.', 'Оберіть пологовий і лікаря, збережіть їхні номери в «Контактах».', 'Сходіть на курси для майбутніх батьків — разом із татом.',
+    'Підготуйте вдома місце для малюка й автокрісло для дороги з пологового.']],
+  ['🚨 Коли одразу до лікаря', ['Кровотеча чи підтікання вод.', 'Сильний біль у животі.', 'Сильний головний біль, мушки перед очима, різкі набряки.', 'Температура вище 38°.', 'Малюк рухається значно менше, ніж зазвичай.']]];
+const NAME_IDEAS = { g: ['Софія', 'Анна', 'Марія', 'Злата', 'Мирослава', 'Ева', 'Вероніка', 'Соломія', 'Дарина', 'Аліса', 'Катерина', 'Олександра', 'Василина', 'Христина', 'Мілана'],
+  b: ['Марк', 'Артем', 'Максим', 'Давид', 'Матвій', 'Олександр', 'Тимофій', 'Назар', 'Богдан', 'Михайло', 'Данило', 'Остап', 'Захар', 'Лев', 'Ярослав'] };
 const COLORS = ['#F08A9B', '#F4A261', '#8AB17D', '#7FA7D9', '#B48EDB', '#E9C46A'];
 const SPECS = ['Акушер-гінеколог', 'Сімейний лікар / терапевт', 'УЗД', 'Аналізи (лабораторія)', 'Ендокринолог', 'Стоматолог', 'Окуліст', 'Кардіолог', 'Генетик', 'Психолог'];
 const MOODS = ['😊', '🥰', '😌', '😴', '🤢', '😣', '😢', '😤'];
-const DEF = () => ({ settings: { name: '', due: '2027-06-01' }, meds: [], taken: {}, visits: [], weight: [], bp: [], kicks: [], contr: [], diary: [], water: {},
+const DEF = () => ({ settings: { name: '', partner: '', due: '2027-06-01' }, meds: [], taken: {}, visits: [], weight: [], bp: [], kicks: [], contr: [], diary: [], water: {},
+  contacts: CONTACTS.map(([role, phone]) => ({ id: uid(), role, name: '', phone })), questions: [], names: [], photos: {},
+  meals: MEALS.map(([name, time]) => ({ id: uid(), name, time })), mealLog: {},
   bag: BAG.flatMap(([g, items]) => items.map(t => ({ id: uid(), g, t, done: false }))), tests: TESTS.map(([w, t]) => ({ id: uid(), w, t, done: false })) });
 let S;
 try { S = { ...DEF(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = DEF(); }
+S.settings = { ...DEF().settings, ...S.settings };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('⚠️ Не вдалося зберегти — памʼять браузера переповнена'); } };
 navigator.storage?.persist?.(); // просимо браузер не стирати дані
 
@@ -109,13 +146,14 @@ function rToday() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   $('#v-today').innerHTML = `
     ${!standalone && /iP(hone|ad)/.test(navigator.userAgent) ? card('install', '📲 <b>Встановіть на iPhone:</b> натисніть «Поділитися» <span class="ios-share">⬆︎</span> внизу Safari → «На екран „Додому“». Так додаток відкриватиметься як звичайний.') : ''}
-    <div class="card hero">
+    <div class="card hero" data-week="${p.w}" role="button" tabindex="0">
       <div class="hero-top"><div class="fruit">${b[0]}</div><div>
         <p class="kick">${p.w} тиждень ${p.d ? `· ${p.d} ${plural(p.d, 'день', 'дні', 'днів')}` : ''} · ${['I', 'II', 'III'][p.tri]} триместр</p>
         <h2>Малюк завбільшки з ${b[1]}</h2>
         <p class="muted">≈ ${b[2] < 1 ? b[2] * 10 + ' мм' : b[2] + ' см'}${b[3] ? ` · ${b[3] >= 1000 ? (b[3] / 1000).toFixed(1).replace('.', ',') + ' кг' : b[3] + ' г'}` : ''}</p></div></div>
       <div class="prog"><i style="width:${pct}%"></i><b style="left:${pct}%">💗</b></div>
       <div class="prog-l"><span>${fmt(lmp(), { month: 'short', year: 'numeric' })}</span><span>ПДР ${fmt(S.settings.due, { day: 'numeric', month: 'short' })}</span></div>
+      ${DEV[Math.max(4, Math.min(40, p.w))] ? `<p class="dev">👶 ${DEV[Math.max(4, Math.min(40, p.w))]} <b>Детальніше →</b></p>` : ''}
     </div>
     <div class="card">
       <div class="card-h"><h3>💊 Таблетки сьогодні</h3>${ds.length ? `<span class="pill ${done === ds.length ? 'ok' : ''}">${done} з ${ds.length}</span>` : ''}</div>
@@ -127,6 +165,7 @@ function rToday() {
       <div class="card-h"><h3>🩺 Наступний візит</h3><button class="link" data-tab-go="docs">Усі →</button></div>
       ${next ? visitRow(next) : `<p class="muted">Немає запланованих візитів.</p><button class="btn ghost sm" data-addvisit>＋ Записати візит</button>`}
     </div>
+    ${mealsCard(t)}
     <div class="card">
       <div class="card-h"><h3>💧 Вода</h3><span class="muted small">${water} з 8 склянок</span></div>
       <div class="water">${Array.from({ length: 8 }, (_, i) => `<button class="glass${i < water ? ' on' : ''}" data-water="${i + 1}" aria-label="${i + 1} склянка">${i < water ? '💧' : '○'}</button>`).join('')}</div>
@@ -135,7 +174,8 @@ function rToday() {
       <button data-go="bp"><i>❤️</i>Тиск</button><button data-go="weight"><i>⚖️</i>Вага</button>
       <button data-go="kicks"><i>👣</i>Поштовхи</button><button data-go="diary"><i>📝</i>Щоденник</button>
     </div>
-    ${card('tip', `<p class="kick">Порада на ${['I', 'II', 'III'][p.tri]} триместр</p><p>${TRI_TIP[p.tri]}</p>`)}`;
+    ${card('tip', `<p class="kick">Порада дня</p><p>${tipOfDay()}</p><button class="link" data-go="tips">Усі поради →</button>`)}
+    ${card('tip', `<p class="kick">На ${['I', 'II', 'III'][p.tri]} триместр</p><p>${TRI_TIP[p.tri]}</p>`)}`;
 }
 const doseRow = (date, x) => { const at = takenAt(date, x.key);
   return `<button class="dose${at ? ' done' : ''}" data-dose="${esc(x.key)}" data-date="${date}" style="--c:${x.m.color || COLORS[0]}">
@@ -197,6 +237,7 @@ function rMeds() {
   const total = S.meds.length ? Object.values(S.taken).reduce((a, d) => a + Object.keys(d).length, 0) : 0;
   $('#v-meds').innerHTML = `
     <button class="btn wide" data-editmed>＋ Додати ліки чи вітаміни</button>
+    ${S.meds.length ? weekGrid() : ''}
     ${act.length ? card('', `<h3>Приймаю зараз</h3>${act.map(row).join('')}`) : card('', empty('💊', 'Тут буде список ліків і вітамінів: назва, доза, о котрій пити й до якої дати. Кожен день вони зʼявлятимуться на «Сьогодні», щоб відмітити, що випили.'))}
     ${old.length ? card('', `<h3>Завершені курси</h3>${old.map(row).join('')}`) : ''}
     ${S.meds.length ? card('', `<h3>⏰ Нагадування на iPhone</h3><p class="muted small">Додайте розклад таблеток у Календар iPhone — він сам нагадуватиме в потрібний час, навіть коли додаток закритий. Позначати «випила» все одно тут 💗</p>
@@ -241,6 +282,7 @@ function rDocs() {
   $('#v-docs').innerHTML = `
     <button class="btn wide" data-addvisit>＋ Записати візит до лікаря</button>
     ${card('', `<h3>Заплановані</h3>${up.length ? up.map(visitRow).join('') : '<p class="muted">Немає запланованих візитів.</p>'}`)}
+    ${questionsCard()}
     ${past.length ? card('', `<h3>Історія візитів · ${past.length}</h3>${past.map(visitRow).join('')}`) : ''}
     ${docs.length ? card('', `<h3>Мої лікарі</h3><div class="chips">${docs.map(d => `<span class="tag">👩‍⚕️ ${esc(d)}</span>`).join('')}</div>`) : ''}
     ${up.length ? card('', `<p class="muted small">Додайте заплановані візити в Календар iPhone — нагадає за день і за 2 години.</p><button class="btn ghost" data-ics="visits">📅 Візити в Календар</button>`) : ''}`;
@@ -261,6 +303,7 @@ function editVisit(v, date) {
     <datalist id="placesL">${places.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     <label>Мета / що взяти<input name="purpose" maxlength="120" value="${esc(v?.purpose)}" placeholder="Напр.: плановий огляд, взяти обмінну карту"></label>
     <label>Результат, призначення<textarea name="result" rows="3" maxlength="1000" placeholder="Що сказав лікар, нові призначення, наступний візит">${esc(v?.result)}</textarea></label>
+    ${S.questions.some(q => !q.done) ? `<div><p class="lbl">❓ Питання до лікаря — позначайте, що спитали</p>${S.questions.filter(q => !q.done).map(q => `<label class="todo"><input type="checkbox" data-q="${q.id}"><span><b>${esc(q.text)}</b></span></label>`).join('')}</div>` : ''}
     <label class="check"><input type="checkbox" name="done" ${v?.done ? 'checked' : ''}><span>✅ Уже сходила</span></label>
     <button class="btn wide">${v ? 'Зберегти' : 'Записати'}</button>
     ${v ? '<button type="button" class="btn ghost danger-t wide" id="delVisit">Видалити візит</button>' : ''}</form>`, fd => {
@@ -273,14 +316,17 @@ function editVisit(v, date) {
 }
 
 // ---------- ✨ Ще ----------
-const MORE = [['bp', '❤️', 'Тиск', 'щоденник тиску й пульсу'], ['weight', '⚖️', 'Вага', 'графік набору ваги'], ['kicks', '👣', 'Поштовхи', 'лічильник рухів малюка'],
+const MORE = [['week', '👶', 'Малюк по тижнях', 'що відбувається зараз'], ['photos', '📸', 'Фото животика', 'як росте животик'], ['contacts', '📞', 'Контакти', 'лікар, пологовий, чоловік'],
+  ['meals', '🍽', 'Графік їжі', 'коли й що поїсти'], ['tips', '💡', 'Поради', 'для вагітних'], ['names', '💕', 'Імʼя для малюка', 'обираємо разом'], ['bp', '❤️', 'Тиск', 'щоденник тиску й пульсу'], ['weight', '⚖️', 'Вага', 'графік набору ваги'], ['kicks', '👣', 'Поштовхи', 'лічильник рухів малюка'],
   ['contr', '⏱', 'Перейми', 'секундомір переймів'], ['tests', '🧪', 'Аналізи й УЗД', 'план обстежень'], ['bag', '🎒', 'Сумка в пологовий', 'чеклист'],
   ['diary', '📝', 'Щоденник', 'настрій і нотатки'], ['settings', '⚙️', 'Налаштування', 'дата пологів, резервна копія']];
 function rMore() {
   const el = $('#v-more');
   if (!more) { el.innerHTML = `<div class="grid">${MORE.map(([k, i, t, s]) => `<button class="tile" data-go="${k}"><i>${i}</i><b>${t}</b><small>${s}</small></button>`).join('')}</div>`; return; }
   const back = `<button class="link back" data-back>‹ Назад</button>`;
-  el.innerHTML = back + ({ bp: rBP, weight: rWeight, kicks: rKicks, contr: rContr, tests: rTests, bag: rBag, diary: rDiary, settings: rSettings })[more]();
+  el.innerHTML = back + ({ bp: rBP, weight: rWeight, kicks: rKicks, contr: rContr, tests: rTests, bag: rBag, diary: rDiary, settings: rSettings,
+    week: rWeek, photos: rPhotos, contacts: rContacts, meals: rMeals, tips: rTips, names: rNames })[more]();
+  if (more === 'photos') loadThumbs();
   if (more === 'contr' && S.contr.some(x => !x.end)) tickContr();
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-back]')) { more = null; render(); } });
@@ -322,7 +368,7 @@ function rContr() {
   const cur = S.contr.find(x => !x.end), list = S.contr.filter(x => x.end).slice(-12).reverse();
   const ints = list.slice(0, -1).map((x, i) => (x.start - list[i + 1].start) / 60000), avgI = ints.length ? ints.slice(0, 5).reduce((a, b) => a + b, 0) / Math.min(5, ints.length) : 0;
   const avgD = list.length ? list.slice(0, 5).reduce((a, x) => a + (x.end - x.start) / 1000, 0) / Math.min(5, list.length) : 0;
-  return `<h2 class="pg">⏱ Перейми</h2>
+  return `<h2 class="pg">⏱ Перейми</h2>${emergencyCard()}
     ${card('center', `<button class="big-btn ${cur ? 'on' : ''}" id="contr"><span id="contrClock">${cur ? '0:00' : '▶'}</span><small>${cur ? 'натисни, коли перейма скінчилась' : 'натисни, коли почалась перейма'}</small></button>
       ${list.length > 1 ? `<div class="stats"><div><b>${avgI.toFixed(1)}</b><small>хв між ними</small></div><div><b>${Math.round(avgD)}</b><small>сек триває</small></div><div><b>${list.length}</b><small>записано</small></div></div>` : ''}`)}
     ${list.length ? card('', `<h3>Останні</h3>${list.map((x, i) => `<div class="logrow"><span>${new Date(x.start).toLocaleTimeString('uk', { hour: '2-digit', minute: '2-digit' })}</span><b>${Math.round((x.end - x.start) / 1000)} с</b><small>${ints[i] ? `через ${ints[i].toFixed(1)} хв` : ''}</small><span></span><button class="round sm" data-rm="contr:${x.id}" aria-label="Видалити">✕</button></div>`).join('')}
@@ -356,6 +402,7 @@ function rDiary() {
 function rSettings() {
   return `<h2 class="pg">⚙️ Налаштування</h2><form class="card form" id="setForm">
     <label>Як до вас звертатися<input name="name" maxlength="30" value="${esc(S.settings.name)}" placeholder="Імʼя"></label>
+    <label>Імʼя тата (для вибору імені малюку)<input name="partner" maxlength="30" value="${esc(S.settings.partner)}" placeholder="Напр.: Андрій"></label>
     <label>Передбачувана дата пологів (ПДР)<input type="date" name="due" required value="${S.settings.due}"></label>
     <p class="muted small">Від неї рахуються тижні, календар і розмір малюка. Початок вагітності: <b>${fmt(lmp(), { day: 'numeric', month: 'long', year: 'numeric' })}</b>.</p>
     <button class="btn wide">Зберегти</button></form>
@@ -371,7 +418,7 @@ document.addEventListener('submit', e => {
   else if (f.id === 'diaryForm') { e.preventDefault(); S.diary.push({ id, date: today(), at: nowHM(), mood: fd.get('mood'), text: fd.get('text').trim() }); toast('📝 Збережено'); }
   else if (f.id === 'testAdd') { e.preventDefault(); S.tests.push({ id, t: fd.get('t').trim(), w: +fd.get('w') || preg().w, done: false }); }
   else if (f.dataset.bagadd) { e.preventDefault(); S.bag.push({ id, g: f.dataset.bagadd, t: fd.get('t').trim(), done: false }); }
-  else if (f.id === 'setForm') { e.preventDefault(); S.settings.name = fd.get('name').trim(); S.settings.due = fd.get('due'); calMonth = null; toast('Збережено ✓'); }
+  else if (f.id === 'setForm') { e.preventDefault(); S.settings.name = fd.get('name').trim(); S.settings.partner = fd.get('partner').trim(); S.settings.due = fd.get('due'); calMonth = null; toast('Збережено ✓'); }
   else return;
   save(); render();
 });
@@ -441,6 +488,229 @@ function exportIcs(what) {
   else download(what === 'meds' ? 'tabletky.ics' : 'vizyty.ics', ics, 'text/calendar');
   toast('📅 Відкрийте файл — і натисніть «Додати все»');
 }
+
+// ================= v2 =================
+// ---------- 👶 малюк по тижнях ----------
+let weekView = null;
+function rWeek() {
+  const now = preg().w, w = Math.max(4, Math.min(40, weekView ?? now)), b = baby(w);
+  return `<h2 class="pg">👶 Малюк по тижнях</h2>
+    <div class="card week-card"><div class="cal-h"><button class="round" data-wk="${w - 1}" ${w > 4 ? '' : 'disabled'} aria-label="Попередній тиждень">‹</button>
+      <h3>${w} тиждень${w === now ? ' · зараз' : ''}</h3><button class="round" data-wk="${w + 1}" ${w < 40 ? '' : 'disabled'} aria-label="Наступний тиждень">›</button></div>
+      <div class="week-fruit">${b[0]}</div><p class="center-t"><b>Завбільшки з ${b[1]}</b><br><span class="muted">≈ ${b[2] < 1 ? b[2] * 10 + ' мм' : b[2] + ' см'}${b[3] ? ` · ${b[3] >= 1000 ? (b[3] / 1000).toFixed(1).replace('.', ',') + ' кг' : b[3] + ' г'}` : ''}</span></p>
+      <p class="week-dev">${DEV[w]}</p>
+      <p class="muted small center-t">${fmt(addDays(lmp(), w * 7), { day: 'numeric', month: 'long' })} – ${fmt(addDays(lmp(), w * 7 + 6), { day: 'numeric', month: 'long' })}</p></div>
+    <div class="weeks">${Array.from({ length: 37 }, (_, i) => i + 4).map(k => `<button class="${k === w ? 'on' : ''}${k === now ? ' now' : ''}${k < now ? ' past' : ''}" data-wk="${k}">${k}</button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-wk]'); if (k && !k.disabled) { weekView = +k.dataset.wk; render(); return; }
+  const h = e.target.closest('[data-week]'); if (h) { weekView = null; tab = 'more'; more = 'week'; render(); scrollTo(0, 0); }
+});
+
+// ---------- 💡 поради ----------
+const tipOfDay = () => { const all = TIPS.slice(0, -1).flatMap(([, l]) => l); return all[diffDays('2026-01-01', today()) % all.length]; };
+const rTips = () => `<h2 class="pg">💡 Поради для вагітних</h2>${TIPS.map(([g, l], i) => card(i === TIPS.length - 1 ? 'note' : '', `<h3>${g}</h3><ul class="tips">${l.map(t => `<li>${t}</li>`).join('')}</ul>`)).join('')}
+  ${card('', '<p class="muted small">Загальні поради. Усе, що стосується ліків, харчування при хворобах і навантажень, — погоджуйте зі своїм лікарем.</p>')}`;
+
+// ---------- 🍽 графік їжі ----------
+function mealsCard(t) {
+  const log = S.mealLog[t] || {}, n = S.meals.filter(m => log[m.id]).length;
+  if (!S.meals.length) return '';
+  const next = S.meals.find(m => !log[m.id] && m.time >= nowHM());
+  return `<div class="card"><div class="card-h"><h3>🍽 Їжа сьогодні</h3><span class="pill ${n === S.meals.length ? 'ok' : ''}">${n} з ${S.meals.length}</span></div>
+    <div class="meals">${[...S.meals].sort((a, b) => a.time.localeCompare(b.time)).map(m => `<button class="meal${log[m.id] ? ' on' : ''}${next === m ? ' next' : ''}" data-meal="${m.id}"><small>${m.time}</small><b>${esc(m.name)}</b>${log[m.id] ? '<i>✓</i>' : ''}</button>`).join('')}</div>
+    ${next ? `<p class="muted small">Далі: <b>${next.time}</b> — ${esc(next.name)}</p>` : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-meal]'); if (!m) return;
+  const t = today(), log = S.mealLog[t] ||= {};
+  if (log[m.dataset.meal]) delete log[m.dataset.meal]; else log[m.dataset.meal] = nowHM();
+  save(); render();
+});
+function rMeals() {
+  return `<h2 class="pg">🍽 Графік їжі</h2>${card('', `<p class="muted small">Їсти потроху й часто — найкраще під час вагітності. Налаштуйте свій розклад — він буде на «Сьогодні», щоб відмічати «поїла».</p>
+    ${[...S.meals].sort((a, b) => a.time.localeCompare(b.time)).map(m => `<form class="meal-row" data-mealedit="${m.id}"><input type="time" name="time" value="${m.time}"><input name="name" value="${esc(m.name)}" maxlength="30"><button type="button" class="round sm" data-rm="meals:${m.id}" aria-label="Видалити">✕</button></form>`).join('')}
+    <form class="add" id="mealAdd"><input type="time" name="time" value="12:00" required><input name="name" maxlength="30" placeholder="Напр.: Фрукти" required><button class="btn sm">＋</button></form>`)}
+    ${card('', `<h3>Ідеї корисних перекусів</h3><ul class="tips">${['Йогурт або кефір із жменькою ягід', 'Яблуко чи груша з шматочком сиру', 'Горіхи (жменька) і сухофрукти', 'Хлібець з авокадо чи хумусом', 'Варене яйце й овочі', 'Сирники чи запіканка', 'Банан і склянка молока'].map(x => `<li>${x}</li>`).join('')}</ul>`)}`;
+}
+document.addEventListener('change', e => {
+  const f = e.target.closest('[data-mealedit]'); if (!f) return;
+  const m = S.meals.find(x => x.id === f.dataset.mealedit); m.time = f.elements.time.value || m.time; m.name = f.elements.name.value.trim() || m.name; save();
+});
+
+// ---------- 📋 таблетки: розклад на тиждень ----------
+let gridWeek = 0;
+function weekGrid() {
+  const t = today(), mon = addDays(t, -((parse(t).getDay() + 6) % 7) + gridWeek * 7), days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+  const times = [...new Set(days.flatMap(d => dosesOn(d).map(x => x.t)))].sort();
+  return `<div class="card"><div class="cal-h"><button class="round sm" data-gw="-1" aria-label="Попередній тиждень">‹</button>
+      <h3 class="nc">📋 Розклад на тиждень</h3><button class="round sm" data-gw="1" aria-label="Наступний тиждень">›</button></div>
+    <p class="muted small center-t">${fmt(days[0], { day: 'numeric', month: 'short' })} – ${fmt(days[6], { day: 'numeric', month: 'short' })}</p>
+    ${times.length ? `<div class="wg-wrap"><table class="wg"><thead><tr><th></th>${days.map(d => `<th class="${d === t ? 'now' : ''}">${WD[parse(d).getDay()]}<small>${parse(d).getDate()}</small></th>`).join('')}</tr></thead><tbody>
+      ${times.map(tm => `<tr><th>${tm}</th>${days.map(d => `<td class="${d === t ? 'now' : ''}">${dosesOn(d).filter(x => x.t === tm).map(x => { const at = takenAt(d, x.key), miss = !at && (d < t || (d === t && tm < nowHM()));
+        return `<button class="wg-p${at ? ' done' : ''}${miss ? ' miss' : ''}" style="--c:${x.m.color}" ${d > t ? 'disabled' : ''} data-dose="${esc(x.key)}" data-date="${d}" title="${esc(x.m.name)}">${at ? '✓' : ''}<span>${esc(x.m.name)}</span></button>`; }).join('')}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div><p class="muted small">Натисніть на таблетку, щоб позначити прийом (за сьогодні й минулі дні).</p>` : '<p class="muted">Цього тижня прийомів немає.</p>'}</div>`;
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-gw]'); if (g) { gridWeek += +g.dataset.gw; render(); } });
+
+// ---------- ❓ питання до лікаря ----------
+function questionsCard() {
+  const open = S.questions.filter(q => !q.done), done = S.questions.filter(q => q.done);
+  return card('', `<div class="card-h"><h3>❓ Питання до лікаря</h3>${open.length ? `<span class="pill">${open.length}</span>` : ''}</div>
+    <p class="muted small">Записуйте між візитами все, що хочете спитати, — на прийомі позначайте, що спитали.</p>
+    ${open.map(q => `<label class="todo"><input type="checkbox" data-q="${q.id}"><span><b>${esc(q.text)}</b></span><button type="button" class="round sm" data-rm="questions:${q.id}" aria-label="Видалити">✕</button></label>`).join('')}
+    <form class="add" id="qAdd"><input name="t" maxlength="200" placeholder="Напр.: Чи можна пити каву?" required><button class="btn sm">＋</button></form>
+    ${done.length ? `<details class="done-q"><summary>Уже спитала · ${done.length}</summary>${done.map(q => `<div class="qa"><label class="todo done"><input type="checkbox" data-q="${q.id}" checked><span><b>${esc(q.text)}</b></span></label>
+      <input class="qa-ans" data-qa="${q.id}" maxlength="300" value="${esc(q.answer)}" placeholder="Що відповів лікар"></div>`).join('')}</details>` : ''}`);
+}
+document.addEventListener('change', e => {
+  const q = e.target.closest('[data-q]');
+  if (q) { const x = S.questions.find(y => y.id === q.dataset.q); if (x) { x.done = q.checked; save(); if (!$('#sheet').open) render(); } }
+  const a = e.target.closest('[data-qa]'); if (a) { const x = S.questions.find(y => y.id === a.dataset.qa); if (x) { x.answer = a.value.trim(); save(); } }
+});
+
+// ---------- 📞 контакти й «Їду в пологовий» ----------
+const tel = ph => String(ph || '').replace(/[^\d+]/g, '');
+function rContacts() {
+  return `<h2 class="pg">📞 Контакти</h2>${emergencyCard()}
+    ${card('', `<h3>Усі контакти</h3>${S.contacts.map(c => `<div class="contact"><div><b>${esc(c.role)}</b><small>${esc(c.name || '')}${c.name && c.phone ? ' · ' : ''}${esc(c.phone || 'номер не вказано')}</small></div>
+      ${c.phone ? `<a class="call" href="tel:${tel(c.phone)}" aria-label="Зателефонувати">📞</a>` : ''}<button class="round sm" data-contact="${c.id}" aria-label="Редагувати">✏️</button></div>`).join('')}
+      <button class="btn ghost wide" data-contact>＋ Додати контакт</button>`)}`;
+}
+function emergencyCard() {
+  const by = r => S.contacts.find(c => c.role === r && c.phone), hosp = by('Пологовий будинок'), man = by('Чоловік'), taxi = by('Таксі'), doc = by('Мій лікар');
+  const btn = (c, ic, label) => c ? `<a class="em-btn" href="tel:${tel(c.phone)}"><i>${ic}</i>${label}</a>` : `<button class="em-btn off" data-go="contacts"><i>${ic}</i>${label}<small>додати номер</small></button>`;
+  return `<div class="card emergency"><h3>🚨 Їду в пологовий</h3><div class="em-grid">${btn(hosp, '🏥', 'Пологовий')}${btn(doc, '👩‍⚕️', 'Лікар')}${btn(man, '💑', S.settings.partner || 'Чоловік')}${btn(taxi, '🚕', 'Таксі')}
+    <a class="em-btn red" href="tel:103"><i>🚑</i>103</a>${man ? `<a class="em-btn" href="sms:${tel(man.phone)}${/iP(hone|ad)/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent('Почалось! Їду в пологовий 💗')}"><i>💬</i>SMS чоловіку</a>` : ''}</div>
+    <p class="muted small">Не забудьте: паспорт, обмінну карту, телефон і зарядку, сумку 🎒</p></div>`;
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-contact]'); if (c) editContact(S.contacts.find(x => x.id === c.dataset.contact)); });
+function editContact(c) {
+  sheet(`<h3>${c ? 'Контакт' : 'Новий контакт'}</h3><form class="form">
+    <label>Хто це<input name="role" required maxlength="40" value="${esc(c?.role)}" placeholder="Напр.: Мама, Доула, Кума" list="roles"></label>
+    <datalist id="roles">${CONTACTS.map(([r]) => `<option value="${r}">`).join('')}</datalist>
+    <label>Імʼя<input name="name" maxlength="60" value="${esc(c?.name)}" placeholder="Необовʼязково"></label>
+    <label>Телефон<input name="phone" type="tel" inputmode="tel" maxlength="20" value="${esc(c?.phone)}" placeholder="+380…"></label>
+    <button class="btn wide">Зберегти</button>${c ? '<button type="button" class="btn ghost danger-t wide" id="delC">Видалити контакт</button>' : ''}</form>`, fd => {
+    const data = { role: fd.get('role').trim(), name: fd.get('name').trim(), phone: fd.get('phone').trim() };
+    if (c) Object.assign(c, data); else S.contacts.push({ id: uid(), ...data });
+  });
+  if (c) $('#delC').onclick = async () => { if (await ask(`Видалити контакт «${c.role}»?`)) { S.contacts = S.contacts.filter(x => x !== c); save(); render(); } };
+}
+
+// ---------- 💕 імʼя для малюка ----------
+let nameF = 'all';
+function rNames() {
+  const pa = S.settings.partner || 'Тато', me = S.settings.name || 'Мама';
+  const list = S.names.filter(n => nameF === 'all' || n.g === nameF).sort((a, b) => (b.me + b.him) - (a.me + a.him) || a.name.localeCompare(b.name, 'uk'));
+  const both = S.names.filter(n => n.me && n.him);
+  return `<h2 class="pg">💕 Імʼя для малюка</h2>
+    ${both.length ? card('hero', `<p class="kick">Подобається обом</p><div class="chips">${both.map(n => `<span class="tag big">${n.g === 'b' ? '👦' : '👧'} ${esc(n.name)}</span>`).join('')}</div>`) : ''}
+    ${card('', `<form class="add" id="nameAdd"><input name="n" maxlength="30" placeholder="Додати імʼя" required><select name="g"><option value="g">👧</option><option value="b">👦</option></select><button class="btn sm">＋</button></form>
+      <div class="seg">${[['all', 'Усі'], ['g', '👧 Дівчинка'], ['b', '👦 Хлопчик']].map(([k, t]) => `<button class="${nameF === k ? 'on' : ''}" data-nf="${k}">${t}</button>`).join('')}</div>
+      ${list.length ? list.map(n => `<div class="name-row"><b>${n.g === 'b' ? '👦' : '👧'} ${esc(n.name)}</b>
+        <button class="heart${n.me ? ' on' : ''}" data-like="me:${n.id}" title="${esc(me)}">❤️<small>${esc(me)}</small></button>
+        <button class="heart blue${n.him ? ' on' : ''}" data-like="him:${n.id}" title="${esc(pa)}">💙<small>${esc(pa)}</small></button>
+        <button class="round sm" data-rm="names:${n.id}" aria-label="Видалити">✕</button></div>`).join('') : '<p class="muted">Додайте варіанти — і кожен ставить своє сердечко. Тато може поставити 💙 на цьому ж телефоні.</p>'}`)}
+    ${card('', `<h3>💡 Ідеї</h3>${['g', 'b'].map(g => `<div class="chips ideas">${NAME_IDEAS[g].filter(x => !S.names.some(n => n.name === x)).map(x => `<button class="tag" data-idea="${g}:${x}">${g === 'b' ? '👦' : '👧'} ${x}</button>`).join('')}</div>`).join('')}`)}`;
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-nf]'); if (f) { nameF = f.dataset.nf; return render(); }
+  const l = e.target.closest('[data-like]'); if (l) { const [who, id] = l.dataset.like.split(':'), n = S.names.find(x => x.id === id); n[who] = !n[who]; save(); navigator.vibrate?.(15); return render(); }
+  const i = e.target.closest('[data-idea]'); if (i) { const [g, name] = i.dataset.idea.split(':'); S.names.push({ id: uid(), name, g, me: false, him: false }); save(); render(); }
+});
+
+// ---------- 📸 фото животика (IndexedDB — лише на телефоні) ----------
+const idb = (() => {
+  let p;
+  const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open('mama', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('photos', mode), q = fn(t.objectStore('photos')); t.oncomplete = () => res(q?.result); t.onerror = () => rej(t.error); }); };
+  return { get: k => tx('readonly', s => s.get(k)), set: (k, v) => tx('readwrite', s => s.put(v, k)), del: k => tx('readwrite', s => s.delete(k)) };
+})();
+const thumbs = {};
+async function shrink(file, max = 1080) {
+  const url = URL.createObjectURL(file), img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  return new Promise(res => c.toBlob(res, 'image/jpeg', .82));
+}
+function rPhotos() {
+  const now = preg().w, weeks = Array.from({ length: 40 - 8 + 1 }, (_, i) => i + 8), have = Object.keys(S.photos).map(Number).sort((a, b) => a - b);
+  return `<h2 class="pg">📸 Фото животика</h2>
+    ${card('center', `<p>Одне фото на тиждень — в одній позі, біля того самого місця. А в кінці — колаж «як ріс животик» 💗</p>
+      <label class="btn wide file">📷 Фото за ${now} тиждень${S.photos[now] ? ' (замінити)' : ''}<input type="file" accept="image/*" data-photo="${now}" hidden></label>
+      ${have.length > 1 ? `<div class="row2 wide-row"><button class="btn ghost" id="slides">▶ Як ріс животик</button><button class="btn ghost" id="collage">🖼 Колаж</button></div>` : ''}
+      <p class="muted small">Фото зберігаються лише на цьому телефоні й не потрапляють у резервну копію — колаж варто зберегти в Фото.</p>`)}
+    <div class="photo-grid">${weeks.map(w => `<label class="ph${S.photos[w] ? ' has' : ''}${w === now ? ' now' : ''}${w > now ? ' future' : ''}">${S.photos[w] ? `<img data-thumb="${w}" alt="${w} тиждень">` : `<span>${w > now ? '' : '＋'}</span>`}<b>${w} тиж.</b>${w <= now ? `<input type="file" accept="image/*" data-photo="${w}" hidden>` : ''}</label>`).join('')}</div>`;
+}
+async function loadThumbs() {
+  for (const el of $$('[data-thumb]')) {
+    const w = el.dataset.thumb;
+    if (!thumbs[w]) { const b = await idb.get('w' + w).catch(() => null); if (b) thumbs[w] = URL.createObjectURL(b); }
+    if (thumbs[w]) el.src = thumbs[w];
+  }
+}
+document.addEventListener('change', async e => {
+  const inp = e.target.closest('[data-photo]'); if (!inp?.files[0]) return;
+  const w = +inp.dataset.photo;
+  try {
+    const blob = await shrink(inp.files[0]);
+    await idb.set('w' + w, blob);
+    if (thumbs[w]) URL.revokeObjectURL(thumbs[w]);
+    thumbs[w] = URL.createObjectURL(blob);
+    S.photos[w] = today(); save(); render(); toast(`📸 Фото за ${w} тиждень збережено`);
+  } catch { toast('⚠️ Не вдалося зберегти фото'); }
+  inp.value = '';
+});
+async function photoList() {
+  const out = [];
+  for (const w of Object.keys(S.photos).map(Number).sort((a, b) => a - b)) { const b = await idb.get('w' + w).catch(() => null); if (b) out.push([w, thumbs[w] ||= URL.createObjectURL(b)]); }
+  return out;
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('#slides')) {
+    const list = await photoList(); let i = 0;
+    sheet(`<div class="slide"><img id="slImg" alt=""><p class="sl-w" id="slW"></p></div><div class="row2"><button type="button" class="btn ghost" id="slPrev">‹</button><button type="button" class="btn ghost" id="slNext">›</button></div>`);
+    const show = () => { const [w, u] = list[i]; $('#slImg').src = u; $('#slW').textContent = `${w} тиждень`; };
+    show();
+    const tm = setInterval(() => { if (!$('#sheet').open) return clearInterval(tm); i = (i + 1) % list.length; show(); }, 1300);
+    $('#slPrev').onclick = () => { i = (i - 1 + list.length) % list.length; show(); }; $('#slNext').onclick = () => { i = (i + 1) % list.length; show(); };
+  }
+  if (e.target.closest('#collage')) {
+    const list = await photoList(), cols = list.length > 9 ? 4 : 3, cell = 360, gap = 12, head = 130, rows = Math.ceil(list.length / cols);
+    const c = document.createElement('canvas'); c.width = cols * cell + (cols + 1) * gap; c.height = head + rows * (cell + gap) + gap + 40;
+    const g = c.getContext('2d'); g.fillStyle = '#FFF4F1'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#4A2F3B'; g.font = '800 54px -apple-system, Segoe UI, sans-serif'; g.textAlign = 'center';
+    g.fillText(`Як ріс животик 💗`, c.width / 2, 78); g.font = '500 28px -apple-system, Segoe UI, sans-serif'; g.fillStyle = '#9C8590';
+    g.fillText(`${S.settings.name ? S.settings.name + ' · ' : ''}${list[0][0]}–${list.at(-1)[0]} тиждень`, c.width / 2, 116);
+    for (const [k, [w, u]] of list.entries()) {
+      const img = new Image(); img.src = u; await img.decode().catch(() => {});
+      const x = gap + (k % cols) * (cell + gap), y = head + Math.floor(k / cols) * (cell + gap), s = Math.min(img.naturalWidth, img.naturalHeight) || 1;
+      g.save(); g.beginPath(); g.roundRect(x, y, cell, cell, 22); g.clip();
+      g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, x, y, cell, cell);
+      g.fillStyle = 'rgba(74,47,59,.55)'; g.fillRect(x, y + cell - 54, cell, 54); g.fillStyle = '#fff'; g.font = '700 30px -apple-system, Segoe UI, sans-serif'; g.fillText(`${w} тиждень`, x + cell / 2, y + cell - 17); g.restore();
+    }
+    g.fillStyle = '#C9A9B4'; g.font = '500 22px -apple-system, Segoe UI, sans-serif'; g.fillText('Мама · щоденник вагітності', c.width / 2, c.height - 16);
+    // спершу показуємо готовий колаж; «Поділитися» — окремим натиском (iPhone дозволяє меню лише одразу після дотику)
+    c.toBlob(blob => {
+      const file = new File([blob], `zhyvotyk-${today()}.jpg`, { type: 'image/jpeg' }), u = URL.createObjectURL(blob), canShare = navigator.canShare?.({ files: [file] });
+      sheet(`<h3>🖼 Колаж</h3><img src="${u}" class="collage" alt="Колаж">${canShare ? '<button type="button" class="btn wide" id="shareCol">📤 Зберегти / поділитися</button>' : ''}
+        <p class="muted small">Або натисніть і утримуйте картинку → «Зберегти в Фото».</p>`);
+      if (canShare) $('#shareCol').onclick = () => navigator.share({ files: [file], title: 'Як ріс животик' }).catch(() => {});
+    }, 'image/jpeg', .9);
+  }
+});
+document.addEventListener('submit', e => {
+  const f = e.target, fd = new FormData(f);
+  if (f.id === 'qAdd') { e.preventDefault(); S.questions.push({ id: uid(), text: fd.get('t').trim(), done: false, answer: '' }); toast('❓ Питання записано'); }
+  else if (f.id === 'mealAdd') { e.preventDefault(); S.meals.push({ id: uid(), name: fd.get('name').trim(), time: fd.get('time') }); }
+  else if (f.id === 'nameAdd') { e.preventDefault(); const n = fd.get('n').trim(); if (!S.names.some(x => x.name.toLowerCase() === n.toLowerCase())) S.names.push({ id: uid(), name: n[0].toUpperCase() + n.slice(1), g: fd.get('g'), me: false, him: false }); }
+  else if (f.dataset.mealedit) { e.preventDefault(); return; }
+  else return;
+  save(); render();
+});
 
 // опівночі й при поверненні в додаток — оновлюємо «Сьогодні»
 let lastDay = today();
