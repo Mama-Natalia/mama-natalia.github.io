@@ -86,7 +86,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 navigator.storage?.persist?.(); // просимо браузер не стирати дані
 
 // ---------- вагітність ----------
-const lmp = () => addDays(S.settings.due, -280);
+const lmp = () => S.settings.start || addDays(S.settings.due, -280);
 const preg = (d = today()) => { const days = Math.max(0, diffDays(lmp(), d)); return { days, w: Math.floor(days / 7), d: days % 7, left: diffDays(d, S.settings.due), tri: days < 98 ? 0 : days < 196 ? 1 : 2 }; };
 const baby = w => BABY[Math.max(4, Math.min(40, w))];
 
@@ -131,7 +131,7 @@ document.addEventListener('click', e => { const g = e.target.closest('[data-go]'
 function render() {
   const p = preg(), name = S.settings.name;
   $('#hi').textContent = `Привіт${name ? ', ' + name : ''} 💗`;
-  $('#sub').textContent = p.left >= 0 ? `${p.w} тиж. ${p.d} дн. · до зустрічі ${p.left} ${plural(p.left, 'день', 'дні', 'днів')}` : 'Малюк уже з вами 🎉';
+  $('#sub').innerHTML = (p.left >= 0 ? `${p.w} тиж. ${p.d} дн. · до зустрічі ${p.left} ${plural(p.left, 'день', 'дні', 'днів')}` : 'Малюк уже з вами 🎉') + ' <span class="sub-edit">✏️</span>';
   $$('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $$('.view').forEach(v => v.hidden = v.id !== 'v-' + tab);
   ({ today: rToday, cal: rCal, meds: rMeds, docs: rDocs, more: rMore })[tab]();
@@ -412,8 +412,8 @@ function rSettings() {
   return `<h2 class="pg">⚙️ Налаштування</h2><form class="card form" id="setForm">
     <label>Як до вас звертатися<input name="name" maxlength="30" value="${esc(S.settings.name)}" placeholder="Імʼя"></label>
     <label>Імʼя тата (для вибору імені малюку)<input name="partner" maxlength="30" value="${esc(S.settings.partner)}" placeholder="Напр.: Андрій"></label>
-    <label>Передбачувана дата пологів (ПДР)<input type="date" name="due" required value="${S.settings.due}"></label>
-    <p class="muted small">Від неї рахуються тижні, календар і розмір малюка. Початок вагітності: <b>${fmt(lmp(), { day: 'numeric', month: 'long', year: 'numeric' })}</b>.</p>
+    <div class="term-box"><p><b>${preg().w} тиж. ${preg().d} дн.</b><br><small>Початок: ${fmt(lmp(), { day: 'numeric', month: 'long', year: 'numeric' })} · ПДР: ${fmt(S.settings.due, { day: 'numeric', month: 'long', year: 'numeric' })}</small></p>
+      <button type="button" class="btn ghost sm" data-term>🗓 Змінити термін</button></div>
     <button class="btn wide">Зберегти</button></form>
     ${card('', `<h3>💾 Резервна копія</h3><p class="muted small">Усі записи зберігаються лише на цьому телефоні. Раз на тиждень-два зберігайте копію файлом (наприклад, у «Файли» чи надішліть собі) — якщо телефон зміниться, її можна відновити.</p>
       <div class="row2"><button class="btn ghost" id="exp">⬇️ Зберегти копію</button><label class="btn ghost file">⬆️ Відновити<input type="file" id="imp" accept="application/json,.json" hidden></label></div>`)}
@@ -427,7 +427,7 @@ document.addEventListener('submit', e => {
   else if (f.id === 'diaryForm') { e.preventDefault(); S.diary.push({ id, date: today(), at: nowHM(), mood: fd.get('mood'), text: fd.get('text').trim() }); toast('📝 Збережено'); }
   else if (f.id === 'testAdd') { e.preventDefault(); S.tests.push({ id, t: fd.get('t').trim(), w: +fd.get('w') || preg().w, done: false }); }
   else if (f.dataset.bagadd) { e.preventDefault(); S.bag.push({ id, g: f.dataset.bagadd, t: fd.get('t').trim(), done: false }); }
-  else if (f.id === 'setForm') { e.preventDefault(); S.settings.name = fd.get('name').trim(); S.settings.partner = fd.get('partner').trim(); S.settings.due = fd.get('due'); calMonth = null; toast('Збережено ✓'); }
+  else if (f.id === 'setForm') { e.preventDefault(); S.settings.name = fd.get('name').trim(); S.settings.partner = fd.get('partner').trim(); toast('Збережено ✓'); }
   else return;
   save(); render();
 });
@@ -874,6 +874,42 @@ function editLab(l) {
     if (!row.querySelector('[name=imax]').value) row.querySelector('[name=imax]').value = it.max;
   };
 }
+
+// ---------- 🗓 термін вагітності: будь-яке одне поле — решта перераховуються ----------
+function termSheet() {
+  const p = preg();
+  sheet(`<h3>🗓 Термін вагітності</h3><form class="form" id="termForm">
+    <p class="muted small">Змініть будь-що одне — решта перерахується. Якщо лікар назвав термін за УЗД, просто впишіть тиждень і день.</p>
+    <div><p class="lbl">Термін сьогодні</p><div class="row2"><label>Тиждень<input type="number" name="w" min="0" max="42" inputmode="numeric" value="${p.w}" required></label>
+      <label>День (0–6)<input type="number" name="d" min="0" max="6" inputmode="numeric" value="${p.d}" required></label></div></div>
+    <label>Початок вагітності<small class="hint">перший день останніх місячних</small><input type="date" name="start" value="${lmp()}" required></label>
+    <label>Передбачувана дата пологів (ПДР)<input type="date" name="due" value="${S.settings.due}" required></label>
+    <div class="term-sum" id="termSum"></div>
+    <button class="btn wide">Зберегти</button></form>`, fd => {
+    const start = fd.get('start'), due = fd.get('due');
+    if (start > today()) { toast('Початок не може бути в майбутньому'); return false; }
+    if (diffDays(start, due) < 140 || diffDays(start, due) > 320) { toast('Дата пологів не схожа на правду — перевірте'); return false; }
+    S.settings.start = start; S.settings.due = due; calMonth = null; weekView = null;
+    toast('🗓 Термін оновлено');
+  });
+  const f = $('#termForm'), el = n => f.elements[n];
+  const show = () => {
+    const st = el('start').value, due = el('due').value; if (!st || !due) return;
+    const days = diffDays(st, today()), w = Math.floor(days / 7), d = ((days % 7) + 7) % 7, left = diffDays(today(), due);
+    $('#termSum').innerHTML = `<p>Зараз <b>${w} тиж. ${d} дн.</b> · ${['I', 'II', 'III'][days < 98 ? 0 : days < 196 ? 1 : 2]} триместр</p>
+      <p>Пологи орієнтовно <b>${fmt(due, { day: 'numeric', month: 'long', year: 'numeric' })}</b>${left >= 0 ? ` · через ${left} ${plural(left, 'день', 'дні', 'днів')}` : ''}</p>
+      <p class="muted small">Доношена вагітність — з 37 до 42 тижня: ${fmt(addDays(st, 259), { day: 'numeric', month: 'short' })} – ${fmt(addDays(st, 294), { day: 'numeric', month: 'short', year: 'numeric' })}</p>`;
+  };
+  el('w').oninput = el('d').oninput = () => {
+    const w = Math.max(0, Math.min(42, +el('w').value || 0)), d = Math.max(0, Math.min(6, +el('d').value || 0)), st = addDays(today(), -(w * 7 + d));
+    el('start').value = st; el('due').value = addDays(st, 280); show();
+  };
+  el('start').oninput = () => { if (!el('start').value) return; el('due').value = addDays(el('start').value, 280); syncWD(); show(); };
+  el('due').oninput = () => { if (!el('due').value) return; el('start').value = addDays(el('due').value, -280); syncWD(); show(); };
+  const syncWD = () => { const days = diffDays(el('start').value, today()); el('w').value = Math.floor(days / 7); el('d').value = ((days % 7) + 7) % 7; };
+  show();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-term], #sub')) termSheet(); });
 
 // опівночі й при поверненні в додаток — оновлюємо «Сьогодні»
 let lastDay = today();
