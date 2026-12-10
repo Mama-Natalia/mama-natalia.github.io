@@ -76,7 +76,7 @@ const COLORS = ['#F08A9B', '#F4A261', '#8AB17D', '#7FA7D9', '#B48EDB', '#E9C46A'
 const SPECS = ['Акушер-гінеколог', 'Сімейний лікар / терапевт', 'УЗД', 'Аналізи (лабораторія)', 'Ендокринолог', 'Стоматолог', 'Окуліст', 'Кардіолог', 'Генетик', 'Психолог'];
 const MOODS = ['😊', '🥰', '😌', '😴', '🤢', '😣', '😢', '😤'];
 const DEF = () => ({ settings: { name: '', partner: '', due: '2027-06-01' }, meds: [], taken: {}, visits: [], weight: [], bp: [], kicks: [], contr: [], diary: [], water: {},
-  contacts: CONTACTS.map(([role, phone]) => ({ id: uid(), role, name: '', phone })), questions: [], names: [], photos: {},
+  labs: [], contacts: CONTACTS.map(([role, phone]) => ({ id: uid(), role, name: '', phone })), questions: [], names: [], photos: {},
   meals: MEALS.map(([name, time]) => ({ id: uid(), name, time })), mealLog: {},
   bag: BAG.flatMap(([g, items]) => items.map(t => ({ id: uid(), g, t, done: false }))), tests: TESTS.map(([w, t]) => ({ id: uid(), w, t, done: false })) });
 let S;
@@ -165,6 +165,7 @@ function rToday() {
       <div class="card-h"><h3>🩺 Наступний візит</h3><button class="link" data-tab-go="docs">Усі →</button></div>
       ${next ? visitRow(next) : `<p class="muted">Немає запланованих візитів.</p><button class="btn ghost sm" data-addvisit>＋ Записати візит</button>`}
     </div>
+    ${labAlert()}
     ${mealsCard(t)}
     <div class="card">
       <div class="card-h"><h3>💧 Вода</h3><span class="muted small">${water} з 8 склянок</span></div>
@@ -274,7 +275,7 @@ function editMed(m) {
 const visitRow = v => `<button class="visit${v.done ? ' done' : ''}${v.date < today() && !v.done ? ' missed' : ''}" data-visit="${v.id}">
   <span class="v-date"><b>${parse(v.date).getDate()}</b><small>${parse(v.date).toLocaleDateString('uk', { month: 'short' }).replace('.', '')}</small></span>
   <span class="v-t"><b>${esc(v.spec || 'Візит')}${v.doctor ? ' · ' + esc(v.doctor) : ''}</b><small>${v.time ? v.time + ' · ' : ''}${esc(v.place || '')}${v.purpose ? (v.place ? ' · ' : '') + esc(v.purpose) : ''}</small>
-  ${v.result ? `<small class="v-res">📋 ${esc(v.result)}</small>` : ''}</span><span class="v-st">${v.done ? '✅' : v.date < today() ? '❔' : '🗓'}</span></button>`;
+  ${v.result ? `<small class="v-res">📋 ${esc(v.result)}</small>` : ''}${v.rx ? `<small class="v-res">💊 ${esc(v.rx)}</small>` : ''}${v.photos?.length ? `<small class="v-res">📷 ${v.photos.length} фото</small>` : ''}</span><span class="v-st">${v.done ? '✅' : v.date < today() ? '❔' : '🗓'}</span></button>`;
 function rDocs() {
   const t = today(), up = S.visits.filter(v => !v.done && v.date >= t).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const past = S.visits.filter(v => v.done || v.date < t).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
@@ -283,6 +284,8 @@ function rDocs() {
     <button class="btn wide" data-addvisit>＋ Записати візит до лікаря</button>
     ${card('', `<h3>Заплановані</h3>${up.length ? up.map(visitRow).join('') : '<p class="muted">Немає запланованих візитів.</p>'}`)}
     ${questionsCard()}
+    ${card('', `<div class="card-h"><h3>🔬 Результати аналізів</h3>${S.labs.length ? `<span class="pill">${S.labs.length}</span>` : ''}</div>
+      ${labsSummary()}<div class="row2"><button class="btn sm" data-addlab>＋ Додати результат</button><button class="btn ghost sm" data-go="labs">Усі →</button></div>`)}
     ${past.length ? card('', `<h3>Історія візитів · ${past.length}</h3>${past.map(visitRow).join('')}`) : ''}
     ${docs.length ? card('', `<h3>Мої лікарі</h3><div class="chips">${docs.map(d => `<span class="tag">👩‍⚕️ ${esc(d)}</span>`).join('')}</div>`) : ''}
     ${up.length ? card('', `<p class="muted small">Додайте заплановані візити в Календар iPhone — нагадає за день і за 2 години.</p><button class="btn ghost" data-ics="visits">📅 Візити в Календар</button>`) : ''}`;
@@ -292,6 +295,7 @@ document.addEventListener('click', e => {
   const v = e.target.closest('[data-visit]'); if (v) editVisit(S.visits.find(x => x.id === v.dataset.visit));
 });
 function editVisit(v, date) {
+  const vid = v?.id || uid(); pendPhotos = [...(v?.photos || [])];
   const docs = [...new Set(S.visits.map(x => x.doctor).filter(Boolean))], places = [...new Set(S.visits.map(x => x.place).filter(Boolean))];
   sheet(`<h3>${v ? 'Візит' : 'Новий візит'}</h3><form class="form">
     <div class="row2"><label>Дата<input type="date" name="date" required value="${v?.date || date}"></label><label>Час<input type="time" name="time" value="${v?.time || '10:00'}"></label></div>
@@ -302,21 +306,24 @@ function editVisit(v, date) {
     <label>Де<input name="place" list="placesL" maxlength="80" value="${esc(v?.place)}" placeholder="Клініка, адреса, кабінет"></label>
     <datalist id="placesL">${places.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
     <label>Мета / що взяти<input name="purpose" maxlength="120" value="${esc(v?.purpose)}" placeholder="Напр.: плановий огляд, взяти обмінну карту"></label>
-    <label>Результат, призначення<textarea name="result" rows="3" maxlength="1000" placeholder="Що сказав лікар, нові призначення, наступний візит">${esc(v?.result)}</textarea></label>
+    <label>Висновок лікаря<textarea name="result" rows="3" maxlength="1000" placeholder="Що сказав лікар, як усе пройшло">${esc(v?.result)}</textarea></label>
+    <label>Призначення<textarea name="rx" rows="2" maxlength="1000" placeholder="Нові ліки, аналізи, коли наступний візит">${esc(v?.rx)}</textarea></label>
+    ${photoField('vis-' + vid, 'Фото: рецепт, знімок УЗД, висновок')}
     ${S.questions.some(q => !q.done) ? `<div><p class="lbl">❓ Питання до лікаря — позначайте, що спитали</p>${S.questions.filter(q => !q.done).map(q => `<label class="todo"><input type="checkbox" data-q="${q.id}"><span><b>${esc(q.text)}</b></span></label>`).join('')}</div>` : ''}
     <label class="check"><input type="checkbox" name="done" ${v?.done ? 'checked' : ''}><span>✅ Уже сходила</span></label>
     <button class="btn wide">${v ? 'Зберегти' : 'Записати'}</button>
     ${v ? '<button type="button" class="btn ghost danger-t wide" id="delVisit">Видалити візит</button>' : ''}</form>`, fd => {
-    const data = Object.fromEntries(['date', 'time', 'spec', 'doctor', 'place', 'purpose', 'result'].map(k => [k, (fd.get(k) || '').trim()]));
-    data.done = fd.get('done') === 'on';
-    if (v) Object.assign(v, data); else S.visits.push({ id: uid(), ...data });
+    const data = Object.fromEntries(['date', 'time', 'spec', 'doctor', 'place', 'purpose', 'result', 'rx'].map(k => [k, (fd.get(k) || '').trim()]));
+    data.done = fd.get('done') === 'on'; data.photos = [...pendPhotos];
+    if (v) Object.assign(v, data); else S.visits.push({ id: vid, ...data });
     toast(v ? 'Збережено ✓' : '🩺 Візит записано');
   });
-  if (v) $('#delVisit').onclick = async () => { if (await ask('Видалити цей візит?')) { S.visits = S.visits.filter(x => x !== v); save(); render(); } };
+  loadPhotoThumbs();
+  if (v) $('#delVisit').onclick = async () => { if (await ask('Видалити цей візит?')) { (v.photos || []).forEach(k => idb.del(k).catch(() => {})); S.visits = S.visits.filter(x => x !== v); save(); render(); } };
 }
 
 // ---------- ✨ Ще ----------
-const MORE = [['week', '👶', 'Малюк по тижнях', 'що відбувається зараз'], ['photos', '📸', 'Фото животика', 'як росте животик'], ['contacts', '📞', 'Контакти', 'лікар, пологовий, чоловік'],
+const MORE = [['labs', '🔬', 'Результати аналізів', 'показники й відхилення'], ['week', '👶', 'Малюк по тижнях', 'що відбувається зараз'], ['photos', '📸', 'Фото животика', 'як росте животик'], ['contacts', '📞', 'Контакти', 'лікар, пологовий, чоловік'],
   ['meals', '🍽', 'Графік їжі', 'коли й що поїсти'], ['tips', '💡', 'Поради', 'для вагітних'], ['names', '💕', 'Імʼя для малюка', 'обираємо разом'], ['bp', '❤️', 'Тиск', 'щоденник тиску й пульсу'], ['weight', '⚖️', 'Вага', 'графік набору ваги'], ['kicks', '👣', 'Поштовхи', 'лічильник рухів малюка'],
   ['contr', '⏱', 'Перейми', 'секундомір переймів'], ['tests', '🧪', 'Аналізи й УЗД', 'план обстежень'], ['bag', '🎒', 'Сумка в пологовий', 'чеклист'],
   ['diary', '📝', 'Щоденник', 'настрій і нотатки'], ['settings', '⚙️', 'Налаштування', 'дата пологів, резервна копія']];
@@ -325,8 +332,9 @@ function rMore() {
   if (!more) { el.innerHTML = `<div class="grid">${MORE.map(([k, i, t, s]) => `<button class="tile" data-go="${k}"><i>${i}</i><b>${t}</b><small>${s}</small></button>`).join('')}</div>`; return; }
   const back = `<button class="link back" data-back>‹ Назад</button>`;
   el.innerHTML = back + ({ bp: rBP, weight: rWeight, kicks: rKicks, contr: rContr, tests: rTests, bag: rBag, diary: rDiary, settings: rSettings,
-    week: rWeek, photos: rPhotos, contacts: rContacts, meals: rMeals, tips: rTips, names: rNames })[more]();
+    week: rWeek, photos: rPhotos, labs: rLabs, contacts: rContacts, meals: rMeals, tips: rTips, names: rNames })[more]();
   if (more === 'photos') loadThumbs();
+  if (more === 'labs') loadPhotoThumbs();
   if (more === 'contr' && S.contr.some(x => !x.end)) tickContr();
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-back]')) { more = null; render(); } });
@@ -383,6 +391,7 @@ function rTests() {
   const p = preg(), list = [...S.tests].sort((a, b) => a.w - b.w), done = list.filter(x => x.done).length;
   return `<h2 class="pg">🧪 Аналізи й УЗД</h2>${card('', `<div class="card-h"><h3>План обстежень</h3><span class="pill">${done} з ${list.length}</span></div>
     ${list.map(x => `<label class="todo${x.done ? ' done' : ''}${!x.done && x.w <= p.w ? ' due' : ''}"><input type="checkbox" data-test="${x.id}" ${x.done ? 'checked' : ''}><span><b>${esc(x.t)}</b><small>${x.w} тиж.${!x.done && x.w <= p.w ? ' · саме час' : ''}</small></span><button type="button" class="round sm" data-rm="tests:${x.id}" aria-label="Видалити">✕</button></label>`).join('')}
+    <button class="btn ghost wide" data-go="labs">🔬 Результати аналізів</button>
     <form class="add" id="testAdd"><input name="t" maxlength="80" placeholder="Додати своє обстеження" required><input name="w" type="number" min="1" max="42" inputmode="numeric" placeholder="тиж." value="${p.w}"><button class="btn sm">＋</button></form>`)}
     ${card('note', 'Це орієнтовний перелік. Точний графік аналізів і УЗД визначає ваш лікар.')}`;
 }
@@ -711,6 +720,160 @@ document.addEventListener('submit', e => {
   else return;
   save(); render();
 });
+
+// ================= v3: результати аналізів =================
+// Орієнтовні норми для вагітних (за триместром t = 0/1/2); бланк лабораторії й лікар мають пріоритет — межі можна змінити
+const LAB = {
+  hb: ['Гемоглобін', 'г/л', t => [t === 1 ? 105 : 110, 150], 'Нижче норми — можлива анемія (нестача заліза). Обговоріть з лікарем.'],
+  rbc: ['Еритроцити', '×10¹²/л', () => [3.5, 5.0], ''],
+  plt: ['Тромбоцити', '×10⁹/л', () => [150, 400], 'Відхилення тромбоцитів покажіть лікарю.'],
+  wbc: ['Лейкоцити', '×10⁹/л', () => [4, 15], 'Під час вагітності лейкоцити бувають трохи вищими, але відхилення варто показати лікарю.'],
+  esr: ['ШОЕ', 'мм/год', t => [0, t === 0 ? 25 : 45], 'ШОЕ під час вагітності зазвичай підвищена; значне підвищення — до лікаря.'],
+  fe: ['Залізо сироваткове', 'мкмоль/л', () => [9, 30], 'Низьке залізо — ознака його нестачі. Обговоріть з лікарем.'],
+  ferr: ['Феритин', 'нг/мл', () => [30, 150], 'Низький феритин — запаси заліза малі. Обговоріть з лікарем.'],
+  glu: ['Глюкоза натще', 'ммоль/л', () => [3.3, 5.0], 'Глюкоза натще 5,1 і вище під час вагітності потребує уваги лікаря.'],
+  ogtt1: ['ГТТ: через 1 год', 'ммоль/л', () => [0, 9.9], '10,0 і вище — ознака гестаційного діабету, потрібна консультація.'],
+  ogtt2: ['ГТТ: через 2 год', 'ммоль/л', () => [0, 8.4], '8,5 і вище — ознака гестаційного діабету, потрібна консультація.'],
+  tsh: ['ТТГ', 'мМО/л', t => t === 0 ? [0.1, 2.5] : [0.2, 3.0], 'Відхилення ТТГ — привід звернутися до ендокринолога.'],
+  ft4: ['Т4 вільний', 'пмоль/л', () => [10, 22], ''],
+  vitd: ['Вітамін D (25-OH)', 'нг/мл', () => [30, 100], 'Нижче 30 — недостатньо вітаміну D. Обговоріть дозу з лікарем.'],
+  b12: ['Вітамін B12', 'пг/мл', () => [200, 900], ''],
+  uprot: ['Білок у сечі', 'г/л', () => [0, 0.29], 'Білок у сечі 0,3 і вище — обовʼязково покажіть лікарю, особливо разом з високим тиском чи набряками.'],
+  uleu: ['Лейкоцити в сечі', 'в п/з', () => [0, 5], 'Підвищені лейкоцити в сечі можуть бути ознакою запалення — до лікаря.'],
+  uglu: ['Глюкоза в сечі', 'ммоль/л', () => [0, 0.8], ''],
+};
+const PANELS = [['Загальний аналіз крові', ['hb', 'rbc', 'plt', 'wbc', 'esr']], ['Аналіз на залізо', ['fe', 'ferr']], ['Глюкоза крові', ['glu']], ['Глюкозотолерантний тест', ['glu', 'ogtt1', 'ogtt2']],
+  ['Гормони щитоподібної залози', ['tsh', 'ft4']], ['Вітаміни', ['vitd', 'b12']], ['Загальний аналіз сечі', ['uprot', 'uleu', 'uglu']], ['Інший аналіз', []]];
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : null; };
+const flagOf = r => { const v = num(r.value), lo = num(r.min), hi = num(r.max); return v === null ? '' : lo !== null && v < lo ? 'low' : hi !== null && v > hi ? 'high' : 'ok'; };
+const fmtN = v => String(v).replace('.', ',');
+console.assert(flagOf({ value: '98', min: 110, max: 150 }) === 'low' && flagOf({ value: '5,4', min: 3.3, max: 5 }) === 'high' && flagOf({ value: '120', min: 110, max: 150 }) === 'ok', 'flagOf');
+const labFlags = l => l.items.filter(r => ['low', 'high'].includes(flagOf(r)));
+
+// ---------- фото (IndexedDB): поле в формі, мініатюри, перегляд ----------
+let pendPhotos = [];
+const photoUrls = {};
+const photoUrl = async k => photoUrls[k] ||= await idb.get(k).then(b => b ? URL.createObjectURL(b) : '').catch(() => '');
+const photoField = (prefix, label) => `<div class="pf" data-prefix="${prefix}"><p class="lbl">${label}</p><div class="pf-list">${pendPhotos.map(k => `<button type="button" class="pf-th" data-photoview="${k}"><img data-pk="${k}" alt=""></button>`).join('')}
+  <label class="pf-add">📷<small>Додати</small><input type="file" accept="image/*" multiple data-pfadd hidden></label></div></div>`;
+async function loadPhotoThumbs() { for (const el of $$('[data-pk]')) { const u = await photoUrl(el.dataset.pk); if (u) el.src = u; } }
+document.addEventListener('change', async e => {
+  const inp = e.target.closest('[data-pfadd]'); if (!inp) return;
+  const box = inp.closest('.pf'), prefix = box.dataset.prefix;
+  for (const f of inp.files) {
+    try { const k = `${prefix}-${uid()}`, b = await shrink(f, 1600); await idb.set(k, b); photoUrls[k] = URL.createObjectURL(b); pendPhotos.push(k);
+      inp.closest('.pf-add').insertAdjacentHTML('beforebegin', `<button type="button" class="pf-th" data-photoview="${k}"><img src="${photoUrls[k]}" alt=""></button>`); }
+    catch { toast('⚠️ Не вдалося додати фото'); }
+  }
+  inp.value = '';
+});
+// перегляд фото поверх форми — окремим шаром, щоб не закривати незбережену форму
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-photoview]'); if (!t) return;
+  e.preventDefault();
+  const k = t.dataset.photoview, u = await photoUrl(k), inForm = !!t.closest('.pf');
+  ($('#sheet').open ? $('#sheetBody') : document.body).insertAdjacentHTML('beforeend', `<div class="viewer" id="viewer"><img src="${u}" alt=""><div class="viewer-b">${inForm ? `<button class="btn danger sm" data-pfdel="${k}">🗑 Прибрати</button>` : ''}<button class="btn sm" data-viewclose>Закрити</button></div></div>`);
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-viewclose]') || e.target.id === 'viewer') $('#viewer')?.remove();
+  const d = e.target.closest('[data-pfdel]');
+  if (d) { const k = d.dataset.pfdel; pendPhotos = pendPhotos.filter(x => x !== k); $(`.pf [data-photoview="${k}"]`)?.remove(); $('#viewer')?.remove(); idb.del(k).catch(() => {}); }
+});
+
+// ---------- список, підсумок, попередження ----------
+const labRow = l => { const f = labFlags(l);
+  return `<button class="lab" data-lab="${l.id}"><span class="v-date"><b>${parse(l.date).getDate()}</b><small>${parse(l.date).toLocaleDateString('uk', { month: 'short' }).replace('.', '')}</small></span>
+    <span class="v-t"><b>${esc(l.title)}</b><small>${l.items.length} ${plural(l.items.length, 'показник', 'показники', 'показників')}${l.lab ? ' · ' + esc(l.lab) : ''}${l.photos?.length ? ` · 📷 ${l.photos.length}` : ''}</small></span>
+    <span class="lab-st ${f.length ? 'bad' : 'ok'}">${f.length ? `⚠️ ${f.length}` : '✓'}</span></button>`; };
+const labsSummary = () => S.labs.length ? [...S.labs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(labRow).join('') : '<p class="muted">Додавайте результати — додаток підсвітить показники поза нормою.</p>';
+function labAlert() {
+  const recent = S.labs.filter(l => diffDays(l.date, today()) <= 45 && labFlags(l).length && !l.seen).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!recent) return '';
+  return `<div class="card lab-alert"><div class="card-h"><h3>⚠️ Відхилення в аналізах</h3><button class="round sm" data-labseen="${recent.id}" aria-label="Прибрати">✕</button></div>
+    <p>${esc(recent.title)} від ${fmt(recent.date, { day: 'numeric', month: 'short' })}: ${labFlags(recent).map(r => `<b>${esc(r.name)} ${flagOf(r) === 'low' ? '⬇' : '⬆'}</b>`).join(', ')}</p>
+    <p class="muted small">Покажіть результати лікарю. <button class="link" data-lab="${recent.id}">Переглянути →</button></p></div>`;
+}
+document.addEventListener('click', e => { const s2 = e.target.closest('[data-labseen]'); if (s2) { S.labs.find(l => l.id === s2.dataset.labseen).seen = true; save(); render(); } });
+function rLabs() {
+  const list = [...S.labs].sort((a, b) => b.date.localeCompare(a.date));
+  // динаміка: показники, що здавалися 2+ рази
+  const series = {};
+  for (const l of [...list].reverse()) for (const r of l.items) { const v = num(r.value); if (v !== null) (series[r.name] ||= []).push({ d: l.date, v, f: flagOf(r), u: r.unit }); }
+  const trends = Object.entries(series).filter(([, a]) => a.length > 1);
+  return `<h2 class="pg">🔬 Результати аналізів</h2><button class="btn wide" data-addlab>＋ Додати результат аналізу</button>
+    ${card('', list.length ? list.map(labRow).join('') : empty('🔬', 'Тут зберігатимуться всі аналізи: показники, фото бланків і відхилення від норми.'))}
+    ${trends.length ? card('', `<h3>📈 Динаміка</h3>${trends.map(([n, a]) => { const vs = a.map(x => x.v), lo = Math.min(...vs), hi = Math.max(...vs), W = 120, H = 30;
+      const pts = a.map((x, i) => `${(i / (a.length - 1) * (W - 6) + 3).toFixed(1)},${(H - 4 - (hi === lo ? .5 : (x.v - lo) / (hi - lo)) * (H - 8)).toFixed(1)}`).join(' ');
+      return `<div class="trend"><span><b>${esc(n)}</b><small>${a.map(x => `<i class="${x.f}">${fmtN(x.v)}</i>`).join(' → ')} ${esc(a[0].u || '')}</small></span><svg viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="#F08A9B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`; }).join('')}`) : ''}
+    ${card('note', 'Норми в додатку орієнтовні й залежать від лабораторії та терміну. Звіряйтеся з нормами на бланку — їх можна вписати замість наших. Висновки робить лише лікар.')}`;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-addlab]')) return editLab(null);
+  const l = e.target.closest('[data-lab]'); if (l) viewLab(S.labs.find(x => x.id === l.dataset.lab));
+});
+
+// ---------- перегляд одного аналізу ----------
+function viewLab(l) {
+  if (!l) return;
+  const f = labFlags(l);
+  sheet(`<h3>🔬 ${esc(l.title)}</h3><p class="muted small">${fmt(l.date, { day: 'numeric', month: 'long', year: 'numeric' })} · ${preg(l.date).w} тиж.${l.lab ? ' · ' + esc(l.lab) : ''}</p>
+    ${f.length ? `<div class="flags">${f.map(r => { const k = Object.keys(LAB).find(x => LAB[x][0] === r.name); return `<div class="flag ${flagOf(r)}"><b>${flagOf(r) === 'low' ? '⬇' : '⬆'} ${esc(r.name)}: ${fmtN(r.value)} ${esc(r.unit)}</b>
+      <small>${flagOf(r) === 'low' ? 'нижче' : 'вище'} норми (${fmtN(r.min ?? '…')}–${fmtN(r.max ?? '…')})${k && LAB[k][3] ? ' · ' + LAB[k][3] : ''}</small></div>`; }).join('')}</div>`
+      : '<p class="all-ok">✅ Усі показники в межах норми</p>'}
+    <table class="lab-t"><thead><tr><th>Показник</th><th>Результат</th><th>Норма</th></tr></thead><tbody>${l.items.map(r => `<tr class="${flagOf(r)}"><td>${esc(r.name)}</td><td><b>${fmtN(r.value)}</b> ${esc(r.unit)}</td><td>${r.min !== '' && r.min != null ? fmtN(r.min) : '…'}–${r.max !== '' && r.max != null ? fmtN(r.max) : '…'}</td></tr>`).join('')}</tbody></table>
+    ${l.note ? `<p class="lab-note">📝 ${esc(l.note)}</p>` : ''}
+    ${l.photos?.length ? `<div class="pf-list">${l.photos.map(k => `<button type="button" class="pf-th" data-photoview="${k}"><img data-pk="${k}" alt=""></button>`).join('')}</div>` : ''}
+    <div class="row2"><button class="btn ghost" id="labEdit">✏️ Редагувати</button><button class="btn ghost danger-t" id="labDel">Видалити</button></div>`);
+  loadPhotoThumbs();
+  $('#labEdit').onclick = () => editLab(l);
+  $('#labDel').onclick = async () => { if (await ask(`Видалити «${l.title}» від ${fmt(l.date, { day: 'numeric', month: 'short' })}?`)) { (l.photos || []).forEach(k => idb.del(k).catch(() => {})); S.labs = S.labs.filter(x => x !== l); save(); render(); } };
+}
+
+// ---------- додавання / редагування ----------
+const labItemRow = r => `<div class="li"><div class="li-top"><input name="iname" list="labNames" value="${esc(r.name)}" placeholder="Показник" required><button type="button" class="round sm" data-lirm aria-label="Прибрати">✕</button></div>
+  <div class="li-grid"><label>Результат<input name="ival" inputmode="decimal" value="${esc(r.value ?? '')}" placeholder="—"></label><label>Од.<input name="iunit" value="${esc(r.unit)}"></label>
+  <label>Норма від<input name="imin" inputmode="decimal" value="${esc(r.min ?? '')}"></label><label>до<input name="imax" inputmode="decimal" value="${esc(r.max ?? '')}"></label></div></div>`;
+const itemFor = (k, date) => { const [name, unit, rng] = LAB[k], [min, max] = rng(preg(date).tri); return { name, unit, min, max, value: '' }; };
+function editLab(l) {
+  const id = l?.id || uid(), date = l?.date || today(); pendPhotos = [...(l?.photos || [])];
+  sheet(`<h3>${l ? 'Редагувати аналіз' : 'Новий результат аналізу'}</h3><form class="form" id="labForm">
+    <div class="row2"><label>Дата<input type="date" name="date" value="${date}" required></label><label>Лабораторія<input name="lab" maxlength="60" value="${esc(l?.lab)}" placeholder="Сінево, Діла…"></label></div>
+    <label>Аналіз<select name="panel">${PANELS.map(([t], i) => `<option value="${i}"${l?.title === t ? ' selected' : ''}>${t}</option>`).join('')}${l && !PANELS.some(([t]) => t === l.title) ? `<option value="x" selected>${esc(l.title)}</option>` : ''}</select></label>
+    <label id="ownTitle" ${l && !PANELS.slice(0, -1).some(([t]) => t === l.title) ? '' : 'hidden'}>Назва аналізу<input name="title" maxlength="60" value="${esc(l?.title)}" placeholder="Напр.: Коагулограма"></label>
+    <div><p class="lbl">Показники — впишіть результати з бланка</p><div id="items">${(l ? l.items : PANELS[0][1].map(k => itemFor(k, date))).map(labItemRow).join('')}</div>
+      <button type="button" class="link" id="addItem">＋ показник</button></div>
+    <datalist id="labNames">${Object.values(LAB).map(x => `<option value="${x[0]}">`).join('')}</datalist>
+    ${photoField('lab-' + id, 'Фото бланка')}
+    <label>Нотатка<textarea name="note" rows="2" maxlength="500" placeholder="Що сказав лікар про результати">${esc(l?.note)}</textarea></label>
+    <p class="muted small">Норми підставлені орієнтовні — якщо на бланку інші, виправте.</p>
+    <button class="btn wide">Зберегти й перевірити</button></form>`, fd => {
+    const names = fd.getAll('iname'), vals = fd.getAll('ival'), units = fd.getAll('iunit'), mins = fd.getAll('imin'), maxs = fd.getAll('imax');
+    const items = names.map((n, i) => ({ name: n.trim(), value: vals[i].trim(), unit: units[i].trim(), min: num(mins[i]) ?? '', max: num(maxs[i]) ?? '' })).filter(r => r.name && r.value !== '');
+    if (!items.length) { toast('Впишіть хоча б один результат'); return false; }
+    const pi = fd.get('panel'), title = pi === 'x' || +pi === PANELS.length - 1 ? (fd.get('title') || '').trim() || 'Аналіз' : PANELS[+pi][0];
+    const data = { date: fd.get('date'), lab: fd.get('lab').trim(), title, items, note: fd.get('note').trim(), photos: [...pendPhotos], seen: false };
+    let saved = l; if (l) Object.assign(l, data); else S.labs.push(saved = { id, ...data });
+    setTimeout(() => { more = 'labs'; tab = 'more'; render(); viewLab(saved); }, 50); // одразу показуємо підсумок і відхилення
+  });
+  loadPhotoThumbs();
+  const f = $('#labForm');
+  f.elements.panel.onchange = () => {
+    const i = f.elements.panel.value, own = i === 'x' || +i === PANELS.length - 1;
+    $('#ownTitle').hidden = !own;
+    if (i !== 'x') $('#items').innerHTML = (PANELS[+i][1].length ? PANELS[+i][1].map(k => itemFor(k, f.elements.date.value)) : [{ name: '', unit: '', min: '', max: '', value: '' }]).map(labItemRow).join('');
+  };
+  $('#addItem').onclick = () => $('#items').insertAdjacentHTML('beforeend', labItemRow({ name: '', unit: '', min: '', max: '', value: '' }));
+  $('#items').onclick = e => { if (e.target.closest('[data-lirm]') && $$('#items .li').length > 1) e.target.closest('.li').remove(); };
+  // вибрали показник з довідника — підставляємо одиниці й норму
+  $('#items').onchange = e => {
+    if (e.target.name !== 'iname') return;
+    const k = Object.keys(LAB).find(x => LAB[x][0] === e.target.value.trim()); if (!k) return;
+    const row = e.target.closest('.li'), it = itemFor(k, f.elements.date.value);
+    if (!row.querySelector('[name=iunit]').value) row.querySelector('[name=iunit]').value = it.unit;
+    if (!row.querySelector('[name=imin]').value) row.querySelector('[name=imin]').value = it.min;
+    if (!row.querySelector('[name=imax]').value) row.querySelector('[name=imax]').value = it.max;
+  };
+}
 
 // опівночі й при поверненні в додаток — оновлюємо «Сьогодні»
 let lastDay = today();
