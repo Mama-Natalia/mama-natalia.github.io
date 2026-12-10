@@ -309,3 +309,13 @@ textarea { resize: vertical; }
 .term-box small { color: var(--mute); }
 .term-sum { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #FFF0F3, #FFF6EC); font-size: 15px; }
 .hint { font-weight: 500; color: var(--mute); font-size: 11.5px; margin-top: -2px; }
+
+/* ===== v5: плани й списки ===== */
+.day-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.day-nav label { position: relative; flex: 1; display: grid; text-align: center; cursor: pointer; }
+.day-nav label b { font-size: 18px; text-transform: capitalize; } .day-nav label small { color: var(--mute); }
+.day-nav input[type=date] { position: absolute; inset: 0; opacity: 0; width: 100%; }
+.add input[type=time] { flex: 0 0 96px; }
+.tt { font-style: normal; font-weight: 700; color: var(--rose); margin-right: 6px; }
+.day-note { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: #FFF6EC; font-size: 14.5px; }
+#dayNote { width: 100%; background: #FFFDF8; }

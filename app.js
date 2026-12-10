@@ -75,7 +75,7 @@ const NAME_IDEAS = { g: ['Софія', 'Анна', 'Марія', 'Злата', '
 const COLORS = ['#F08A9B', '#F4A261', '#8AB17D', '#7FA7D9', '#B48EDB', '#E9C46A'];
 const SPECS = ['Акушер-гінеколог', 'Сімейний лікар / терапевт', 'УЗД', 'Аналізи (лабораторія)', 'Ендокринолог', 'Стоматолог', 'Окуліст', 'Кардіолог', 'Генетик', 'Психолог'];
 const MOODS = ['😊', '🥰', '😌', '😴', '🤢', '😣', '😢', '😤'];
-const DEF = () => ({ settings: { name: '', partner: '', due: '2027-06-01' }, meds: [], taken: {}, visits: [], weight: [], bp: [], kicks: [], contr: [], diary: [], water: {},
+const DEF = () => ({ settings: { name: '', partner: '', due: '2027-06-01' }, meds: [], taken: {}, visits: [], weight: [], bp: [], kicks: [], contr: [], diary: [], water: {}, todos: [], dayNote: {},
   labs: [], contacts: CONTACTS.map(([role, phone]) => ({ id: uid(), role, name: '', phone })), questions: [], names: [], photos: {},
   meals: MEALS.map(([name, time]) => ({ id: uid(), name, time })), mealLog: {},
   bag: BAG.flatMap(([g, items]) => items.map(t => ({ id: uid(), g, t, done: false }))), tests: TESTS.map(([w, t]) => ({ id: uid(), w, t, done: false })) });
@@ -126,7 +126,7 @@ const empty = (icon, text, btn = '') => `<div class="empty"><p class="empty-i">$
 // ---------- вкладки ----------
 let tab = 'today', more = null, calMonth = null;
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; more = null; render(); scrollTo(0, 0); } };
-document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { tab = 'more'; more = g.dataset.go; render(); scrollTo(0, 0); } });
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { tab = 'more'; more = g.dataset.go; planDay = null; render(); scrollTo(0, 0); } });
 
 function render() {
   const p = preg(), name = S.settings.name;
@@ -161,6 +161,7 @@ function rToday() {
         ${done === ds.length ? '<p class="all-done">✨ Усе випито — ви молодець!</p>' : nextDose ? `<p class="muted small">Наступна: <b>${esc(nextDose.t)}</b> — ${esc(nextDose.m.name)}</p>` : ''}`
         : empty('💊', 'Додайте ліки й вітаміни — і щодня тут буде список, що й коли випити.', '<button class="btn" data-tab-go="meds">＋ Додати ліки</button>')}
     </div>
+    ${plansCard(t)}
     <div class="card">
       <div class="card-h"><h3>🩺 Наступний візит</h3><button class="link" data-tab-go="docs">Усі →</button></div>
       ${next ? visitRow(next) : `<p class="muted">Немає запланованих візитів.</p><button class="btn ghost sm" data-addvisit>＋ Записати візит</button>`}
@@ -217,13 +218,14 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-day]'); if (d) openDay(d.dataset.day);
 });
 function openDay(d) {
-  const ds = dosesOn(d), vs = S.visits.filter(v => v.date === d), p = preg(d), notes = S.diary.filter(x => x.date === d), bp = S.bp.filter(x => x.date === d);
+  const ds = dosesOn(d), vs = S.visits.filter(v => v.date === d), p = preg(d), notes = S.diary.filter(x => x.date === d), bp = S.bp.filter(x => x.date === d), td = todosOn(d), dn = S.dayNote[d];
   sheet(`<h3>${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}</h3><p class="muted small">${p.w} тиж. ${p.d} дн.${d === S.settings.due ? ' · 👶 передбачувана дата пологів' : ''}</p>
     ${d > today() ? '' : ds.length ? `<h4>💊 Таблетки</h4><div class="doses" id="dayDoses">${ds.map(x => doseRow(d, x)).join('')}</div>` : ''}
     ${vs.length ? `<h4>🩺 Візити</h4>${vs.map(visitRow).join('')}` : ''}
     ${bp.length ? `<h4>❤️ Тиск</h4>${bp.map(x => `<p>${x.time} — <b>${x.sys}/${x.dia}</b>${x.pulse ? ` · пульс ${x.pulse}` : ''}</p>`).join('')}` : ''}
+    ${td.length || dn ? `<h4>📋 Плани</h4>${td.map(x => `<p>${x.done ? '✅' : '◻️'} ${x.time ? x.time + ' ' : ''}${esc(x.t)}</p>`).join('')}${dn ? `<p class="muted">${esc(dn).replace(/\n/g, '<br>')}</p>` : ''}` : ''}
     ${notes.length ? `<h4>📝 Щоденник</h4>${notes.map(x => `<p>${x.mood || ''} ${esc(x.text)}</p>`).join('')}` : ''}
-    <div class="row2"><button class="btn ghost sm" data-addvisit="${d}">＋ Візит у цей день</button></div>`);
+    <div class="row2"><button class="btn ghost sm" data-addvisit="${d}">＋ Візит у цей день</button><button class="btn ghost sm" data-plan="${d}">📋 Плани дня</button></div>`);
 }
 // оновлюємо вікно дня після позначки таблетки
 document.addEventListener('click', e => { const x = e.target.closest('#dayDoses [data-dose]'); if (x) setTimeout(() => $('#sheet').open && openDay(x.dataset.date), 0); });
@@ -323,7 +325,7 @@ function editVisit(v, date) {
 }
 
 // ---------- ✨ Ще ----------
-const MORE = [['labs', '🔬', 'Результати аналізів', 'показники й відхилення'], ['week', '👶', 'Малюк по тижнях', 'що відбувається зараз'], ['photos', '📸', 'Фото животика', 'як росте животик'], ['contacts', '📞', 'Контакти', 'лікар, пологовий, чоловік'],
+const MORE = [['plans', '📋', 'Плани й списки', 'зробити, купити, замітки'], ['labs', '🔬', 'Результати аналізів', 'показники й відхилення'], ['week', '👶', 'Малюк по тижнях', 'що відбувається зараз'], ['photos', '📸', 'Фото животика', 'як росте животик'], ['contacts', '📞', 'Контакти', 'лікар, пологовий, чоловік'],
   ['meals', '🍽', 'Графік їжі', 'коли й що поїсти'], ['tips', '💡', 'Поради', 'для вагітних'], ['names', '💕', 'Імʼя для малюка', 'обираємо разом'], ['bp', '❤️', 'Тиск', 'щоденник тиску й пульсу'], ['weight', '⚖️', 'Вага', 'графік набору ваги'], ['kicks', '👣', 'Поштовхи', 'лічильник рухів малюка'],
   ['contr', '⏱', 'Перейми', 'секундомір переймів'], ['tests', '🧪', 'Аналізи й УЗД', 'план обстежень'], ['bag', '🎒', 'Сумка в пологовий', 'чеклист'],
   ['diary', '📝', 'Щоденник', 'настрій і нотатки'], ['settings', '⚙️', 'Налаштування', 'дата пологів, резервна копія']];
@@ -331,7 +333,7 @@ function rMore() {
   const el = $('#v-more');
   if (!more) { el.innerHTML = `<div class="grid">${MORE.map(([k, i, t, s]) => `<button class="tile" data-go="${k}"><i>${i}</i><b>${t}</b><small>${s}</small></button>`).join('')}</div>`; return; }
   const back = `<button class="link back" data-back>‹ Назад</button>`;
-  el.innerHTML = back + ({ bp: rBP, weight: rWeight, kicks: rKicks, contr: rContr, tests: rTests, bag: rBag, diary: rDiary, settings: rSettings,
+  el.innerHTML = back + ({ bp: rBP, weight: rWeight, kicks: rKicks, contr: rContr, tests: rTests, bag: rBag, diary: rDiary, settings: rSettings, plans: rPlans,
     week: rWeek, photos: rPhotos, labs: rLabs, contacts: rContacts, meals: rMeals, tips: rTips, names: rNames })[more]();
   if (more === 'photos') loadThumbs();
   if (more === 'labs') loadPhotoThumbs();
@@ -910,6 +912,54 @@ function termSheet() {
   show();
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-term], #sub')) termSheet(); });
+
+// ---------- 📋 плани й списки на день ----------
+const LISTS = [['do', '✅', 'Зробити', 'Що зробити…'], ['buy', '🛒', 'Купити', 'Що купити…']];
+let planDay = null;
+// на сьогодні показуємо ще й незроблене з минулих днів
+const todosOn = d => S.todos.filter(x => x.date === d || (d === today() && !x.done && x.date < d))
+  .sort((a, b) => a.done - b.done || (a.time || '99').localeCompare(b.time || '99'));
+const todoRow = x => `<label class="todo${x.done ? ' done' : ''}"><input type="checkbox" data-todo="${x.id}" ${x.done ? 'checked' : ''}><span><b>${x.time ? `<em class="tt">${x.time}</em>` : ''}${esc(x.t)}</b>${!x.done && x.date < today() ? `<small>перенесено з ${fmt(x.date, { day: 'numeric', month: 'short' })}</small>` : ''}</span><button type="button" class="round sm" data-rm="todos:${x.id}" aria-label="Видалити">✕</button></label>`;
+function plansCard(t) {
+  const xs = todosOn(t), open = xs.filter(x => !x.done), n = xs.length - open.length;
+  return card('', `<div class="card-h"><h3>📋 Плани на сьогодні</h3>${xs.length ? `<span class="pill ${open.length ? '' : 'ok'}">${n} з ${xs.length}</span>` : ''}</div>
+    ${open.slice(0, 6).map(x => todoRow(x).replace('<b>', `<b>${x.list === 'buy' ? '🛒 ' : ''}`)).join('')}
+    ${xs.length && !open.length ? '<p class="all-done">✨ Усе зроблено!</p>' : ''}${open.length > 6 ? `<p class="muted small">і ще ${open.length - 6}…</p>` : ''}
+    ${S.dayNote[t] ? `<p class="day-note">📝 ${esc(S.dayNote[t]).replace(/\n/g, '<br>')}</p>` : ''}
+    ${xs.length || S.dayNote[t] ? '<button class="link" data-go="plans">Відкрити →</button>' : `<p class="muted small">Що зробити, що купити, замітки на день.</p><button class="btn ghost sm" data-go="plans">＋ Записати план</button>`}`);
+}
+function rPlans() {
+  const d = planDay || today(), items = todosOn(d);
+  return `<h2 class="pg">📋 Плани й списки</h2>
+    <div class="card day-nav"><button class="round" data-pday="-1" aria-label="Попередній день">‹</button>
+      <label><b>${d === today() ? 'Сьогодні' : fmt(d, { weekday: 'long' })}</b><small>${fmt(d, { day: 'numeric', month: 'long' })} ✏️</small><input type="date" id="pdayPick" value="${d}"></label>
+      <button class="round" data-pday="1" aria-label="Наступний день">›</button></div>
+    ${d !== today() ? '<button class="link" data-pday="0">↩ До сьогодні</button>' : ''}
+    ${LISTS.map(([k, i, t, ph]) => { const xs = items.filter(x => x.list === k), n = xs.filter(x => x.done).length;
+      return card('', `<div class="card-h"><h3>${i} ${t}</h3>${xs.length ? `<span class="pill ${n === xs.length ? 'ok' : ''}">${n} з ${xs.length}</span>` : ''}</div>${xs.map(todoRow).join('')}
+        <form class="add" data-todoadd="${k}"><input name="t" maxlength="100" placeholder="${ph}" required>${k === 'do' ? '<input name="time" type="time" aria-label="Час (необовʼязково)">' : ''}<button class="btn sm">＋</button></form>`); }).join('')}
+    ${card('', `<h3>📝 Замітка на день</h3><textarea id="dayNote" rows="4" maxlength="3000" placeholder="Думки, ідеї, що не забути…">${esc(S.dayNote[d] || '')}</textarea><p class="muted small">Зберігається сама.</p>`)}
+    ${card('note', 'Незроблене з минулих днів саме переходить на «Сьогодні».')}`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pday]'); if (b) { const n = +b.dataset.pday; planDay = n ? addDays(planDay || today(), n) : null; render(); return; }
+  const pl = e.target.closest('[data-plan]'); if (pl) { $('#sheet').close(); planDay = pl.dataset.plan; tab = 'more'; more = 'plans'; render(); scrollTo(0, 0); }
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-todoadd]'); if (!f) return;
+  e.preventDefault(); const fd = new FormData(f);
+  S.todos.push({ id: uid(), date: planDay || today(), list: f.dataset.todoadd, t: fd.get('t').trim(), time: fd.get('time') || '', done: false });
+  save(); render(); $(`[data-todoadd="${f.dataset.todoadd}"] input`)?.focus(); // одразу можна вписати наступне
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-todo]');
+  if (c) { const x = S.todos.find(y => y.id === c.dataset.todo); x.done = c.checked; if (x.done && x.date < today() && (planDay || today()) === today()) x.date = today(); save(); render(); }
+  if (e.target.id === 'pdayPick' && e.target.value) { planDay = e.target.value === today() ? null : e.target.value; render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'dayNote') return;
+  const d = planDay || today(), v = e.target.value; if (v.trim()) S.dayNote[d] = v; else delete S.dayNote[d]; save();
+});
 
 // опівночі й при поверненні в додаток — оновлюємо «Сьогодні»
 let lastDay = today();
