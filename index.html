@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мама · щоденник вагітності</title>
+<meta name="theme-color" content="#FFF6F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Мама">
+<meta name="description" content="Особистий щоденник вагітності: таблетки за графіком, візити до лікаря, тижні, вага, тиск, поштовхи.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div><p class="hi" id="hi">Привіт 💗</p><p class="sub" id="sub"></p></div>
+  <button class="round" data-go="settings" aria-label="Налаштування">⚙️</button>
+</header>
+
+<main>
+  <section id="v-today" class="view"></section>
+  <section id="v-cal" class="view" hidden></section>
+  <section id="v-meds" class="view" hidden></section>
+  <section id="v-docs" class="view" hidden></section>
+  <section id="v-more" class="view" hidden></section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="today" class="on"><i>🌸</i><span>Сьогодні</span></button>
+  <button data-tab="cal"><i>📅</i><span>Календар</span></button>
+  <button data-tab="meds"><i>💊</i><span>Ліки</span></button>
+  <button data-tab="docs"><i>🩺</i><span>Лікарі</span></button>
+  <button data-tab="more"><i>✨</i><span>Ще</span></button>
+</nav>
+
+<dialog id="sheet" class="sheet"><div id="sheetBody"></div></dialog>
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
